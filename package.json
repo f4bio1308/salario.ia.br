@@ -1,0 +1,34 @@
+{
+  "name": "salario-ia-br",
+  "version": "1.0.0",
+  "description": "Portal de consulta de remuneração de servidores públicos a partir de dados abertos oficiais",
+  "scripts": {
+    "dev": "astro dev",
+    "dev:api": "astro build && wrangler pages dev dist",
+    "build": "astro build",
+    "preview": "wrangler pages dev dist",
+    "deploy": "astro build && wrangler pages deploy dist --project-name salario-ia-br",
+    "diretorio": "node scripts/gerar-diretorio.mjs",
+    "indice:gerar": "node --max-old-space-size=12000 scripts/gerar-indice.mjs",
+    "estados:baixar": "node scripts/estados/baixar.mjs",
+    "dados:baixar": "node scripts/baixar-federal.mjs && node scripts/estados/baixar.mjs"
+  },
+  "dependencies": {
+    "@astrojs/react": "^7.1.10",
+    "@fontsource/ibm-plex-mono": "^5.3.2",
+    "@fontsource/ibm-plex-sans": "^5.3.1",
+    "@fontsource/libre-caslon-display": "^5.3.1",
+    "astro": "^7.5.1",
+    "hono": "^5.0.3",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "typescript": "^7.0.2",
+    "wrangler": "^4.173.1"
+  },
+  "private": true,
+  "type": "module"
+}

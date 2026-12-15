@@ -1,0 +1,193 @@
+/* ------------------------------------------------------------------
+   salario.ia.br — linguagem visual "Diário Oficial"
+   Papel envelhecido, tinta, carimbo vermelho. Tipografia de jornal.
+------------------------------------------------------------------- */
+@import "@fontsource/libre-caslon-display/400.css";
+@import "@fontsource/ibm-plex-sans/400.css";
+@import "@fontsource/ibm-plex-sans/500.css";
+@import "@fontsource/ibm-plex-sans/600.css";
+@import "@fontsource/ibm-plex-sans/400-italic.css";
+@import "@fontsource/ibm-plex-mono/400.css";
+@import "@fontsource/ibm-plex-mono/500.css";
+
+:root {
+  --papel: #efe9dc;
+  --papel-2: #e5dcc8;
+  --papel-3: #d9ccb0;
+  --tinta: #17150f;
+  --tinta-2: #4b463b;
+  --tinta-3: #7c7565;
+  --carimbo: #b5301c;
+  --carimbo-escuro: #8a2414;
+  --verde: #234a3b;
+  --linha: rgba(23, 21, 15, 0.16);
+  --linha-forte: rgba(23, 21, 15, 0.85);
+
+  --display: "Libre Caslon Display", "Times New Roman", serif;
+  --texto: "IBM Plex Sans", system-ui, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, monospace;
+
+  --largura: 1240px;
+  --margem: clamp(18px, 4vw, 48px);
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+*,
+*::before,
+*::after { box-sizing: border-box; }
+
+html { -webkit-text-size-adjust: 100%; text-rendering: optimizeLegibility; }
+
+body {
+  margin: 0;
+  background: var(--papel);
+  color: var(--tinta);
+  font: 400 17px/1.55 var(--texto);
+  font-feature-settings: "ss01";
+  min-height: 100vh;
+}
+
+/* Granulação de papel sobre toda a página */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 100;
+  opacity: 0.35;
+  mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .35  0 0 0 0 .3  0 0 0 0 .22  0 0 0 .55 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+}
+
+::selection { background: var(--carimbo); color: var(--papel); }
+
+a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+a:hover { color: var(--carimbo); }
+
+:focus-visible { outline: 2px solid var(--carimbo); outline-offset: 3px; }
+
+.envelope { width: min(100% - 2 * var(--margem), var(--largura)); margin-inline: auto; }
+
+.mono { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+.rotulo {
+  font: 500 11px/1.2 var(--mono);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--tinta-2);
+}
+.titulo {
+  font-family: var(--display);
+  font-weight: 400;
+  line-height: 0.95;
+  letter-spacing: -0.015em;
+  margin: 0;
+}
+.fio { border: 0; border-top: 1px solid var(--linha-forte); margin: 0; }
+.fio-duplo { border: 0; height: 4px; border-top: 1px solid var(--tinta); border-bottom: 1px solid var(--tinta); margin: 0; }
+
+/* ---------------- Cabeçalho ---------------- */
+.cabecalho { position: relative; z-index: 5; }
+.cabecalho .faixa {
+  display: flex; justify-content: space-between; gap: 16px; align-items: center;
+  padding: 10px 0; border-bottom: 1px solid var(--linha);
+}
+.cabecalho nav { display: flex; gap: clamp(14px, 3vw, 32px); }
+.cabecalho nav a { text-decoration: none; font: 500 13px var(--texto); letter-spacing: 0.02em; }
+.cabecalho nav a[aria-current="page"] { color: var(--carimbo); }
+.marca {
+  font-family: var(--display); font-size: 26px; line-height: 1; text-decoration: none;
+  display: inline-flex; align-items: baseline; gap: 2px;
+}
+.marca span { font: 500 12px var(--mono); color: var(--carimbo); letter-spacing: 0.02em; }
+
+/* ---------------- Rodapé ---------------- */
+.rodape { margin-top: 120px; border-top: 1px solid var(--linha-forte); padding: 28px 0 56px; color: var(--tinta-2); font-size: 14px; }
+.rodape .grade { display: grid; grid-template-columns: 1.4fr 1fr 1fr; gap: 32px; }
+.rodape p { margin: 8px 0 0; max-width: 46ch; }
+@media (max-width: 760px) { .rodape .grade { grid-template-columns: 1fr; } }
+
+/* ---------------- Carimbo ---------------- */
+.carimbo {
+  display: inline-block;
+  font: 500 11px/1 var(--mono);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--carimbo);
+  border: 1.5px solid currentColor;
+  padding: 6px 9px 5px;
+  transform: rotate(-2.5deg);
+  border-radius: 2px;
+  mix-blend-mode: multiply;
+}
+
+/* ---------------- Vidro líquido (campo de busca) ---------------- */
+.vidro {
+  position: relative;
+  isolation: isolate;
+  border-radius: 999px;
+  background: rgba(255, 252, 244, 0.32);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.75),
+    inset 0 -1px 0 rgba(23, 21, 15, 0.08),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.35),
+    0 18px 50px -18px rgba(60, 30, 10, 0.45),
+    0 2px 6px rgba(60, 30, 10, 0.12);
+  -webkit-backdrop-filter: blur(16px) saturate(1.5);
+  backdrop-filter: blur(16px) saturate(1.5);
+}
+/* Navegadores Chromium aplicam a refração via filtro SVG de deslocamento */
+@supports (backdrop-filter: url(#x)) {
+  .vidro.refrata { backdrop-filter: url(#refracao) blur(10px) saturate(1.5); }
+}
+.vidro::after {
+  /* brilho especular na borda superior */
+  content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+  background: linear-gradient(180deg, rgba(255,255,255,.45), rgba(255,255,255,0) 42%);
+  mask: linear-gradient(#000, #000) content-box, linear-gradient(#000, #000);
+  mask-composite: exclude; padding: 1px;
+}
+
+/* ---------------- Botões ---------------- */
+.botao {
+  appearance: none; border: 0; cursor: pointer;
+  font: 500 14px var(--texto); letter-spacing: 0.02em;
+  background: var(--tinta); color: var(--papel);
+  padding: 0 22px; height: 48px; border-radius: 999px;
+  display: inline-flex; align-items: center; gap: 10px;
+  transition: background 0.25s var(--ease), transform 0.25s var(--ease);
+}
+.botao:hover { background: var(--carimbo); color: var(--papel); }
+.botao:active { transform: scale(0.97); }
+.botao-linha {
+  background: transparent; color: var(--tinta); box-shadow: inset 0 0 0 1px var(--linha-forte);
+}
+.botao-linha:hover { background: var(--tinta); color: var(--papel); }
+
+/* ---------------- Entrada animada ---------------- */
+@keyframes surgir { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+.surgir { opacity: 0; animation: surgir 0.9s var(--ease) forwards; animation-delay: calc(var(--i, 0) * 90ms + 80ms); }
+
+@keyframes pulso { 0%, 100% { opacity: 0.35; } 50% { opacity: 1; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .surgir { animation: none; opacity: 1; }
+  * { transition-duration: 0s !important; }
+}
+
+/* ---------------- Tabelas ---------------- */
+.tabela { width: 100%; border-collapse: collapse; font-size: 15px; }
+.tabela th {
+  text-align: left; font: 500 11px var(--mono); letter-spacing: 0.12em; text-transform: uppercase;
+  color: var(--tinta-2); padding: 10px 12px; border-bottom: 1px solid var(--linha-forte);
+}
+.tabela td { padding: 12px; border-bottom: 1px solid var(--linha); vertical-align: top; }
+.tabela .num { text-align: right; font-family: var(--mono); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.tabela tbody tr:hover { background: rgba(255, 252, 244, 0.45); }
+
+.aviso {
+  border-left: 3px solid var(--carimbo); padding: 14px 18px; background: rgba(255, 252, 244, 0.5);
+  font-size: 15px; color: var(--tinta-2);
+}
+.aviso strong { color: var(--tinta); }
+
+.esqueleto { background: var(--papel-2); border-radius: 2px; animation: pulso 1.4s ease-in-out infinite; }

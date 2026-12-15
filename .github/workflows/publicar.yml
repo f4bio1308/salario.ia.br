@@ -1,0 +1,97 @@
+# Atualiza os dados e publica o site no Cloudflare Pages (tudo no plano gratuito).
+#
+# - Todo dia 12, às 06:00 (Brasília): baixa as folhas mais recentes, gera o índice e publica.
+# - A cada push na branch main: publica o código novo, reaproveitando o último índice gerado (cache).
+# - Manualmente: aba Actions > "Atualizar e publicar" > Run workflow.
+#
+# Segredos necessários (Settings > Secrets and variables > Actions):
+#   CLOUDFLARE_API_TOKEN   token com permissão "Cloudflare Pages: Edit"
+#   CLOUDFLARE_ACCOUNT_ID  id da conta Cloudflare
+name: Atualizar e publicar
+
+on:
+  schedule:
+    - cron: "0 9 12 * *"
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      regerar:
+        description: "Baixar os dados e gerar o índice de novo"
+        type: boolean
+        default: true
+
+# Evita duas publicações ao mesmo tempo
+concurrency:
+  group: publicar
+  cancel-in-progress: false
+
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      # Falha logo se os segredos ainda não foram criados (evita baixar 2 GB à toa)
+      - name: Conferir segredos
+        env:
+          TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CONTA: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          if [ -z "$TOKEN" ] || [ -z "$CONTA" ]; then
+            echo "::error::Crie os segredos CLOUDFLARE_API_TOKEN e CLOUDFLARE_ACCOUNT_ID (veja o README, passo 4)."
+            exit 1
+          fi
+
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      # Em push, tenta reaproveitar o índice da última geração
+      - name: Restaurar índice anterior
+        id: cache
+        if: github.event_name == 'push'
+        uses: actions/cache/restore@v4
+        with:
+          path: dados-brutos/indice
+          key: indice-nunca-existe
+          restore-keys: indice-
+
+      - name: Decidir se gera os dados
+        id: decidir
+        run: |
+          if [ "${{ github.event_name }}" = "schedule" ] \
+             || [ "${{ github.event_name }}" = "workflow_dispatch" -a "${{ inputs.regerar }}" = "true" ] \
+             || [ ! -f dados-brutos/indice/atual.json ]; then
+            echo "gerar=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "gerar=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Baixar dados oficiais (CGU, estados, municípios)
+        if: steps.decidir.outputs.gerar == 'true'
+        run: npm run dados:baixar
+
+      - name: Gerar índice
+        if: steps.decidir.outputs.gerar == 'true'
+        run: npm run indice:gerar
+
+      - name: Guardar índice para os próximos pushes
+        if: steps.decidir.outputs.gerar == 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: dados-brutos/indice
+          key: indice-${{ github.run_id }}
+
+      - name: Build
+        run: npm run build
+
+      - name: Publicar no Cloudflare Pages
+        run: npx wrangler pages deploy dist --project-name salario-ia-br --branch main --commit-dirty=true
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}

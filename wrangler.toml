@@ -1,0 +1,12 @@
+# Configuração do Cloudflare Pages (plano gratuito; sem banco de dados).
+name = "salario-ia-br"
+pages_build_output_dir = "dist"
+compatibility_date = "2026-12-01"
+
+# Segredo necessário (não versionar):
+#   CHAVE_API_DADOS -> chave gratuita do Portal da Transparência (usada só pela API da União)
+# Produção:  npx wrangler pages secret put CHAVE_API_DADOS --project-name salario-ia-br
+# Local:     copie .dev.vars.example para .dev.vars
+#
+# A busca por nome e as fichas de estados e municípios usam o índice estático em dist/indice
+# (gerado por `npm run indice:gerar`), lido direto pelo navegador.

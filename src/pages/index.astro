@@ -1,0 +1,160 @@
+---
+import Base from "../layouts/Base.astro";
+import Busca from "../components/Busca";
+import Gradiente from "../components/Gradiente";
+import { ESTADOS, ESTADOS_AUTOMATICOS } from "../data/entes";
+const automaticos = Object.values(ESTADOS_AUTOMATICOS).filter((e) => e.esfera === "estadual").map((e) => e.nome);
+const municipiosAutomaticos = Object.values(ESTADOS_AUTOMATICOS).filter((e) => e.esfera === "municipal").map((e) => e.nome.replace(/ \(\w\w\)$/, ""));
+const listaAutomaticos = automaticos.length > 1 ? `${automaticos.slice(0, -1).join(", ")} e ${automaticos.at(-1)}` : automaticos[0];
+import { totalMunicipios, municipiosComDominio as comDominio } from "../data/municipios";
+
+const fmt = (n: number) => n.toLocaleString("pt-BR");
+
+const glossario = [
+  ["Remuneração básica bruta", "Vencimento do cargo somado às vantagens permanentes, antes de qualquer desconto."],
+  ["Abate-teto", "Corte aplicado quando a soma passa do teto constitucional — o salário de ministro do STF."],
+  ["Verbas indenizatórias", "Auxílios e ressarcimentos (alimentação, moradia, transporte). Não entram no teto nem pagam imposto."],
+  ["Líquido", "O que sobra após imposto de renda, previdência e abate-teto. Consignados não são divulgados."],
+];
+---
+<Base titulo="Salário.ia.br — quanto recebe o servidor público">
+  <section class="capa">
+    <div class="capa-fundo" aria-hidden="true">
+      <Gradiente client:only="react" />
+    </div>
+
+    <div class="envelope capa-conteudo">
+      <div class="capa-sobre">
+        <span class="rotulo surgir">Edição nacional · consulta pública</span>
+        <span class="carimbo surgir" style="--i:2">Dado público por lei</span>
+      </div>
+
+      <h1 class="titulo capa-titulo">
+        <span class="surgir" style="--i:1">Quanto recebe</span>
+        <span class="surgir" style="--i:2">quem é pago com</span>
+        <span class="surgir capa-ital" style="--i:3">dinheiro público.</span>
+      </h1>
+
+      <div class="capa-busca surgir" style="--i:5">
+        <Busca client:load grande autoFoco />
+      </div>
+    </div>
+  </section>
+
+  <section class="envelope esferas" aria-labelledby="t-esferas">
+    <hr class="fio-duplo" />
+    <div class="esferas-cab">
+      <h2 id="t-esferas" class="rotulo">Cobertura desta edição</h2>
+      <a href="/metodologia" class="rotulo">Como coletamos →</a>
+    </div>
+    <div class="esferas-grade">
+      <article>
+        <div class="esf-num titulo">1</div>
+        <h3>União</h3>
+        <p>
+          Servidores civis e militares do Executivo Federal, ativos, aposentados e pensionistas, consultados <strong>em tempo real</strong> no Portal da Transparência, com histórico de 12 meses.
+        </p>
+        <span class="esf-status mono" data-ok>● consulta automática</span>
+      </article>
+      <article>
+        <div class="esf-num titulo">{ESTADOS.length}</div>
+        <h3>Estados e DF</h3>
+        <p>
+          Folhas de {listaAutomaticos} buscadas por nome, com os 3 últimos meses publicados pelo estado. Nas demais
+          unidades, o diretório leva ao portal de transparência e ao tribunal de contas.
+        </p>
+        <span class="esf-status mono" data-ok>● {automaticos.length} com consulta automática · {ESTADOS.length - automaticos.length} via portal oficial</span>
+      </article>
+      <article>
+        <div class="esf-num titulo">{fmt(totalMunicipios)}</div>
+        <h3>Municípios</h3>
+        <p>
+          Folha de {municipiosAutomaticos.join(", ")} buscada por nome. Para as demais, todo o cadastro do IBGE: em
+          {fmt(comDominio)} prefeituras o domínio oficial <span class="mono">.gov.br</span> foi verificado e leva direto ao site.
+        </p>
+        <span class="esf-status mono" data-ok>● {municipiosAutomaticos.length} com consulta automática · demais via portal oficial</span>
+      </article>
+    </div>
+  </section>
+
+  <section class="envelope leitura" aria-labelledby="t-leitura">
+    <div class="leitura-titulo">
+      <h2 id="t-leitura" class="titulo">Como ler um contracheque público</h2>
+      <p>Os portais publicam várias linhas para cada mês. Quatro delas explicam quase tudo.</p>
+    </div>
+    <dl class="leitura-lista">
+      {glossario.map(([termo, def], i) => (
+        <div>
+          <dt><span class="mono">{String(i + 1).padStart(2, "0")}</span>{termo}</dt>
+          <dd>{def}</dd>
+        </div>
+      ))}
+    </dl>
+  </section>
+
+  <section class="envelope lei">
+    <blockquote>
+      <p>
+        “É legítima a publicação, inclusive em sítio eletrônico mantido pela Administração Pública, dos nomes dos seus
+        servidores e do valor dos correspondentes vencimentos e vantagens pecuniárias.”
+      </p>
+      <cite class="rotulo">Supremo Tribunal Federal · ARE 652.777 · Tema 483 de repercussão geral</cite>
+    </blockquote>
+  </section>
+</Base>
+
+<style>
+  .capa { position: relative; overflow: hidden; padding: clamp(48px, 9vw, 120px) 0 clamp(72px, 10vw, 140px); }
+  .capa-fundo {
+    position: absolute; inset: 0; z-index: 0;
+    /* Alternativa estática quando não há WebGL */
+    background:
+      radial-gradient(60% 80% at 85% 20%, rgba(181, 48, 28, 0.35), transparent 60%),
+      radial-gradient(50% 70% at 70% 90%, rgba(230, 211, 173, 0.9), transparent 70%);
+    mask-image: linear-gradient(180deg, #000 55%, transparent 100%);
+    -webkit-mask-image: linear-gradient(180deg, #000 55%, transparent 100%);
+    opacity: 0.85;
+  }
+  .capa-conteudo { position: relative; z-index: 1; }
+  .capa-fundo :global(.gradiente) { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity 1.6s var(--ease); }
+  .capa-fundo :global(.gradiente[data-pronto]) { opacity: 1; }
+  .capa-sobre { display: flex; align-items: center; gap: 18px; margin-bottom: 26px; }
+  .capa-titulo { font-size: clamp(56px, 11vw, 168px); line-height: 0.88; margin: 0 0 clamp(36px, 5vw, 60px); }
+  .capa-titulo span { display: block; }
+  .capa-titulo span:nth-child(2) { padding-left: clamp(0px, 8vw, 140px); }
+  .capa-ital { color: var(--carimbo); }
+  .capa-busca { max-width: 760px; }
+
+  .esferas-cab { display: flex; justify-content: space-between; margin: 14px 0 28px; }
+  .esferas-cab h2 { margin: 0; }
+  .esferas-cab a { text-decoration: none; }
+  .esferas-grade { display: grid; grid-template-columns: repeat(3, 1fr); border-top: 1px solid var(--linha); }
+  .esferas-grade article { padding: 26px 28px 30px 0; border-right: 1px solid var(--linha); }
+  .esferas-grade article + article { padding-left: 28px; }
+  .esferas-grade article:last-child { border-right: 0; }
+  .esf-num { font-size: clamp(64px, 8vw, 112px); }
+  .esferas-grade h3 { font: 600 18px var(--texto); margin: 10px 0 8px; }
+  .esferas-grade p { margin: 0 0 18px; color: var(--tinta-2); font-size: 15px; max-width: 36ch; }
+  .esf-status { font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--tinta-3); }
+  .esf-status[data-ok] { color: var(--verde); }
+  @media (max-width: 860px) {
+    .esferas-grade { grid-template-columns: 1fr; }
+    .esferas-grade article, .esferas-grade article + article { padding: 24px 0; border-right: 0; border-bottom: 1px solid var(--linha); }
+  }
+
+  .leitura { display: grid; grid-template-columns: 1fr 1.4fr; gap: clamp(32px, 6vw, 96px); margin-top: 120px; }
+  .leitura-titulo h2 { font-size: clamp(40px, 5vw, 68px); }
+  .leitura-titulo p { color: var(--tinta-2); max-width: 34ch; }
+  .leitura-lista { margin: 0; }
+  .leitura-lista div { padding: 18px 0; border-top: 1px solid var(--linha-forte); display: grid; grid-template-columns: 1fr 1.3fr; gap: 24px; }
+  .leitura-lista dt { font-weight: 600; display: flex; gap: 14px; }
+  .leitura-lista dt .mono { color: var(--carimbo); font-weight: 400; font-size: 13px; padding-top: 3px; }
+  .leitura-lista dd { margin: 0; color: var(--tinta-2); font-size: 15px; }
+  @media (max-width: 860px) {
+    .leitura, .leitura-lista div { grid-template-columns: 1fr; gap: 8px; }
+  }
+
+  .lei { margin-top: 120px; }
+  .lei blockquote { margin: 0; padding: 48px 0; border-top: 1px solid var(--linha-forte); border-bottom: 1px solid var(--linha-forte); }
+  .lei p { font-family: var(--display); font-size: clamp(26px, 3.4vw, 44px); line-height: 1.15; margin: 0 0 22px; max-width: 30ch; }
+</style>

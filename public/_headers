@@ -1,0 +1,10 @@
+# Regras de cache do Cloudflare Pages.
+# Arquivos do índice ficam em pastas versionadas (/indice/v/<versão>/): podem ser guardados por muito tempo.
+/indice/v/*
+  Cache-Control: public, max-age=31536000, immutable
+  X-Robots-Tag: noindex
+
+# atual.json diz qual versão usar: precisa ser relido a cada visita
+/indice/atual.json
+  Cache-Control: no-cache
+  X-Robots-Tag: noindex

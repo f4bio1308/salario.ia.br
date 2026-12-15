@@ -1,0 +1,86 @@
+---
+import "../styles/global.css";
+
+interface Props {
+  titulo: string;
+  descricao?: string;
+  /** Páginas com dados pessoais não devem ser indexadas */
+  semIndexar?: boolean;
+}
+const { titulo, descricao = "Consulte quanto recebe um servidor público no Brasil, a partir dos portais oficiais de transparência da União, dos estados e dos municípios.", semIndexar = false } = Astro.props;
+const caminho = Astro.url.pathname.replace(/\/$/, "") || "/";
+const links = [
+  { href: "/", rotulo: "Buscar" },
+  { href: "/entes", rotulo: "Entes e portais" },
+  { href: "/metodologia", rotulo: "Metodologia" },
+];
+const hoje = new Intl.DateTimeFormat("pt-BR", { dateStyle: "full", timeZone: "America/Sao_Paulo" }).format(new Date());
+---
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{titulo}</title>
+    <meta name="description" content={descricao} />
+    {semIndexar && <meta name="robots" content="noindex, nofollow" />}
+    <meta name="theme-color" content="#efe9dc" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <meta property="og:title" content={titulo} />
+    <meta property="og:description" content={descricao} />
+    <meta property="og:locale" content="pt_BR" />
+  </head>
+  <body>
+    <!-- Filtro de refração usado pelo vidro líquido -->
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+      <filter id="refracao" x="0" y="0" width="100%" height="100%">
+        <feTurbulence type="fractalNoise" baseFrequency="0.008 0.02" numOctaves="2" seed="7" result="ruido" />
+        <feGaussianBlur in="ruido" stdDeviation="2" result="suave" />
+        <feDisplacementMap in="SourceGraphic" in2="suave" scale="38" xChannelSelector="R" yChannelSelector="G" />
+      </filter>
+    </svg>
+
+    <header class="cabecalho">
+      <div class="envelope faixa">
+        <a class="marca" href="/">Salário<span>.ia.br</span></a>
+        <nav aria-label="Principal">
+          {links.map((l) => (
+            <a href={l.href} aria-current={caminho === l.href ? "page" : undefined}>{l.rotulo}</a>
+          ))}
+        </nav>
+      </div>
+      <div class="envelope faixa rotulo" style="border-bottom:1px solid var(--linha-forte)">
+        <span id="data-hoje">{hoje}</span>
+        <script is:inline>
+          // O site é estático: atualiza a data da "edição" no navegador
+          document.getElementById("data-hoje").textContent = new Intl.DateTimeFormat("pt-BR", { dateStyle: "full", timeZone: "America/Sao_Paulo" }).format(new Date());
+        </script>
+        <span>Dados abertos · Lei 12.527/2011</span>
+      </div>
+    </header>
+
+    <main>
+      <slot />
+    </main>
+
+    <footer class="rodape">
+      <div class="envelope grade">
+        <div>
+          <a class="marca" href="/">Salário<span>.ia.br</span></a>
+          <p>
+            Reúne a remuneração de agentes públicos que órgãos oficiais já publicam por força da Lei de Acesso à Informação.
+            Este site não produz nem altera dados: cada valor leva à fonte de origem.
+          </p>
+        </div>
+        <div>
+          <div class="rotulo">Navegar</div>
+          <p><a href="/entes">Entes e portais</a><br /><a href="/metodologia">Metodologia e fontes</a><br /><a href="/metodologia#privacidade">Privacidade e LGPD</a></p>
+        </div>
+        <div>
+          <div class="rotulo">Correções</div>
+          <p>Encontrou um valor divergente? A correção deve ser pedida ao órgão pagador, pelo seu portal ou pelo Fala.BR.</p>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

@@ -1,0 +1,106 @@
+---
+import Base from "../layouts/Base.astro";
+import Diretorio from "../components/Diretorio";
+import { ESTADOS, ESTADOS_AUTOMATICOS, UNIAO } from "../data/entes";
+import { municipiosPorUf, totalMunicipios } from "../data/municipios";
+
+const regioes = ["Norte", "Nordeste", "Centro-Oeste", "Sudeste", "Sul"] as const;
+const host = (u: string) => new URL(u).host.replace(/^www\./, "");
+---
+<Base titulo="Entes e portais — Salário.ia.br" descricao="Diretório dos portais de transparência da União, dos 26 estados, do Distrito Federal e de todos os municípios brasileiros.">
+  <div class="envelope entes">
+    <header class="entes-cab">
+      <span class="rotulo surgir">Diretório</span>
+      <h1 class="titulo surgir" style="--i:1">Todo ente público tem um portal da transparência.</h1>
+      <p class="surgir" style="--i:2">
+        A Lei de Acesso à Informação obriga União, estados, Distrito Federal e municípios a publicar a remuneração de
+        quem recebe dos cofres públicos. Quando a consulta automática ainda não cobre um ente, o caminho começa aqui.
+      </p>
+    </header>
+
+    <section aria-labelledby="t-uniao">
+      <hr class="fio-duplo" />
+      <h2 id="t-uniao" class="titulo secao">União</h2>
+      <div class="uniao">
+        {UNIAO.map((g) => (
+          <div>
+            <h3 class="rotulo">{g.grupo}</h3>
+            <ul>
+              {g.portais.map((p) => (
+                <li>
+                  <a href={p.url} target="_blank" rel="noopener noreferrer">{p.nome} ↗</a>
+                  {p.nota && <small class="mono">{p.nota}</small>}
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
+      </div>
+    </section>
+
+    <section aria-labelledby="t-estados">
+      <hr class="fio-duplo" />
+      <h2 id="t-estados" class="titulo secao">Estados e Distrito Federal</h2>
+      {regioes.map((r) => (
+        <div class="regiao">
+          <h3 class="rotulo">{r}</h3>
+          <table class="tabela">
+            <thead><tr><th>UF</th><th>Portal da transparência</th><th>Tribunal de contas</th><th class="num">Municípios</th></tr></thead>
+            <tbody>
+              {ESTADOS.filter((e) => e.regiao === r).map((e) => (
+                <tr>
+                  <td>
+                    <span class="mono uf">{e.uf}</span> {e.nome}
+                    {ESTADOS_AUTOMATICOS[e.uf] && <span class="auto mono" title="Folha coletada dos dados abertos do estado e pesquisável por nome">● busca no site</span>}
+                  </td>
+                  <td><a href={e.transparencia} target="_blank" rel="noopener noreferrer">{host(e.transparencia)} ↗</a></td>
+                  <td>
+                    <a href={e.tce} target="_blank" rel="noopener noreferrer">TCE ↗</a>
+                    {e.tcm && <> · <a href={e.tcm} target="_blank" rel="noopener noreferrer">TCM ↗</a></>}
+                  </td>
+                  <td class="num">{municipiosPorUf(e.uf)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      ))}
+    </section>
+
+    <section aria-labelledby="t-mun">
+      <hr class="fio-duplo" />
+      <h2 id="t-mun" class="titulo secao">{totalMunicipios.toLocaleString("pt-BR")} municípios</h2>
+      <p class="nota">
+        Cadastro do IBGE. O domínio da prefeitura foi conferido no DNS no padrão <span class="mono">nome.uf.gov.br</span>;
+        quando a prefeitura usa outro endereço, o link “localizar portal” faz a busca.
+      </p>
+      <Diretorio client:visible />
+    </section>
+  </div>
+</Base>
+
+<style>
+  .auto{display:inline-block;margin-left:8px;font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--verde)}
+  .entes { padding-top: 56px; }
+  .entes-cab h1 { font-size: clamp(44px, 7vw, 104px); max-width: 15ch; margin: 14px 0 24px; }
+  .entes-cab p { max-width: 62ch; color: var(--tinta-2); margin: 0 0 72px; }
+  section + section { margin-top: 96px; }
+  .secao { font-size: clamp(36px, 4.5vw, 60px); margin: 18px 0 30px; }
+  .uniao { display: grid; grid-template-columns: repeat(4, 1fr); gap: 32px; }
+  @media (max-width: 900px) { .uniao { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 560px) { .uniao { grid-template-columns: 1fr; } }
+  .uniao h3 { margin: 0 0 12px; padding-bottom: 8px; border-bottom: 1px solid var(--linha-forte); }
+  .uniao ul { list-style: none; padding: 0; margin: 0; }
+  .uniao li { padding: 10px 0; border-bottom: 1px solid var(--linha); font-size: 15px; }
+  .uniao li a { text-decoration: none; }
+  .uniao li small { display: block; color: var(--verde); font-size: 11px; margin-top: 4px; }
+  .regiao { margin-bottom: 40px; }
+  .regiao table { table-layout: fixed; }
+  .regiao th:nth-child(1) { width: 30%; }
+  .regiao th:nth-child(2) { width: 34%; }
+  .regiao th:nth-child(3) { width: 22%; }
+  .regiao h3 { margin: 0 0 6px; color: var(--carimbo); }
+  .regiao td a { text-decoration: none; border-bottom: 1px solid var(--linha); }
+  .uf { display: inline-block; width: 30px; color: var(--tinta-3); }
+  .nota { color: var(--tinta-2); max-width: 70ch; }
+</style>

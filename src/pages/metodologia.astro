@@ -1,0 +1,100 @@
+---
+import Base from "../layouts/Base.astro";
+import { diretorioGeradoEm } from "../data/municipios";
+const geradoEm = new Date(diretorioGeradoEm).toLocaleDateString("pt-BR", { timeZone: "America/Sao_Paulo" });
+---
+<Base titulo="Metodologia — Salário.ia.br">
+  <article class="envelope met">
+    <header>
+      <span class="rotulo surgir">Metodologia, fontes e privacidade</span>
+      <h1 class="titulo surgir" style="--i:1">De onde vem cada número.</h1>
+    </header>
+
+    <div class="met-corpo">
+      <section>
+        <h2 class="rotulo">01 · Fontes</h2>
+        <p>
+          Este site só usa <strong>dados que órgãos públicos já publicam</strong> por obrigação legal (Lei 12.527/2011, art. 8º,
+          e Decreto 7.724/2012, art. 7º, VI). Nada é comprado, raspado de redes sociais ou cruzado com cadastros privados.
+        </p>
+        <p>
+          <strong>União — Executivo civil e militar.</strong> A busca por nome usa o cadastro mensal de servidores civis,
+          militares, aposentados e pensionistas (SIAPE, Forças Armadas e Banco Central) que a Controladoria-Geral da União publica para download, cerca de 1,99 milhão de pessoas. De pensionistas, o índice guarda só o tipo de pensão e o cargo do instituidor, sem nomes de instituidores ou representantes legais.
+          A busca por CPF e a remuneração vêm em tempo real da API de Dados do Portal da Transparência. Cada resposta fica
+          em cache por até 12 horas, para respeitar o limite de requisições da fonte. Os registros que a própria fonte
+          marca como sigilosos não aparecem.
+        </p>
+        <p>
+          <strong>Estados — Minas Gerais, Pernambuco, Santa Catarina e Ceará.</strong> Esses estados publicam todo mês um arquivo
+          com a remuneração de cada servidor ativo, aposentado e pensionista do Poder Executivo (MG, PE e SC nos portais de dados
+          abertos; o Ceará no Ceará Transparente). O site guarda os 3 meses completos mais recentes de cada um e os atualiza quando
+          sai um novo mês; meses que a fonte ainda está preenchendo são ignorados. Em Minas Gerais, as verbas indenizatórias entram
+          no líquido, como publica o estado. Santa Catarina divulga só o valor bruto. O Ceará publica bruto, total de descontos
+          (sem detalhar imposto e previdência) e líquido.
+        </p>
+        <p>
+          <strong>Municípios — Fortaleza.</strong> A Prefeitura publica no seu portal de dados abertos a relação mensal de servidores
+          com proventos, descontos e líquido. O site guarda os 3 meses mais recentes.
+        </p>
+        <p>
+          Estados e prefeituras não publicam o CPF completo, então a busca por CPF não alcança essas folhas: nelas, procure pelo nome.
+          No Ceará, que não publica CPF nem matrícula, dois vínculos de mesmo nome, órgão e cargo aparecem somados.
+        </p>
+        <p>
+          <strong>Demais estados e DF, demais municípios, Legislativo, Judiciário e Ministério Público.</strong> Ainda sem coleta automática:
+          a maior parte dos estados só mostra a folha em telas de consulta, sem arquivo aberto para download.
+          O <a href="/entes">diretório</a> leva ao portal oficial de cada um. O cadastro de municípios vem do IBGE
+          (atualizado em {geradoEm}); o domínio de cada prefeitura foi conferido no DNS.
+        </p>
+      </section>
+
+      <section>
+        <h2 class="rotulo">02 · Como os valores são apresentados</h2>
+        <p>
+          Os valores são mostrados como a fonte os publica, sem correção monetária. O <strong>líquido</strong> é a remuneração
+          após imposto de renda, previdência e abate-teto. Descontos pessoais, como consignados e pensão alimentícia, não são
+          divulgados pelos órgãos e por isso não aparecem.
+        </p>
+        <p>
+          A folha de um mês costuma ser publicada no mês seguinte. Meses sem pagamento não aparecem no histórico.
+        </p>
+      </section>
+
+      <section id="privacidade">
+        <h2 class="rotulo">03 · Privacidade e LGPD</h2>
+        <p>
+          A divulgação nominal da remuneração de agentes públicos foi declarada constitucional pelo STF (ARE 652.777, Tema 483).
+          O tratamento desses dados se apoia na LGPD, art. 7º, II e III, e art. 23 (execução de políticas públicas e
+          cumprimento de obrigação legal pelo poder público), observado o princípio da finalidade: controle social do gasto público.
+        </p>
+        <ul>
+          <li>O CPF é sempre exibido mascarado (<span class="mono">***.123.456-**</span>), como nos portais oficiais.</li>
+          <li>Um CPF digitado na busca não vai para a URL nem fica gravado: segue no corpo da requisição até a fonte e é descartado.</li>
+          <li>Não guardamos histórico de consultas nem perfis de quem consulta.</li>
+          <li>As páginas de resultado e de servidor não são indexadas por buscadores.</li>
+          <li>Só aparecem pessoas com vínculo remunerado com o poder público, e apenas os dados que a própria fonte publica.</li>
+        </ul>
+      </section>
+
+      <section>
+        <h2 class="rotulo">04 · Correções</h2>
+        <p>
+          Este site não altera valores. Divergências devem ser comunicadas ao órgão pagador, pelo seu próprio portal ou pela
+          plataforma <a href="https://falabr.cgu.gov.br" target="_blank" rel="noopener noreferrer">Fala.BR ↗</a>.
+        </p>
+      </section>
+    </div>
+  </article>
+</Base>
+
+<style>
+  .met { padding-top: 56px; }
+  .met h1 { font-size: clamp(48px, 8vw, 120px); margin: 14px 0 64px; max-width: 12ch; }
+  .met-corpo { max-width: 72ch; margin-left: auto; }
+  .met section { border-top: 1px solid var(--linha-forte); padding: 18px 0 40px; }
+  .met h2 { margin: 0 0 16px; color: var(--carimbo); }
+  .met p, .met li { color: var(--tinta-2); }
+  .met strong { color: var(--tinta); }
+  .met ul { padding-left: 18px; }
+  .met li { margin-bottom: 8px; }
+</style>
